@@ -1,0 +1,50 @@
+ABSTRACT
+LIST OF FIGURES
+LIST OF TABLES
+LIST OF ABBREVIATIONS
+Chapter 1: INTRODUCTION
+Chapter 2: LITERATURE REVIEW
+Chapter 3: PROBLEM DEFINITION
+Chapter 4: FOUR-BACKBONE FEATURE-FUSION SYSTEM
+Chapter 5: SOLUTION STRATEGY
+Chapter 6: TECH STACK
+Chapter 7: METHODOLOGY
+Chapter 8: RESULT / OUTPUT OF THE PROJECT
+Chapter 9: CHALLENGES FACED
+Chapter 10: CONCLUSION
+Chapter 11: FUTURE SCOPE
+Chapter 12: LIMITATIONS
+Chapter 13: PLAGIARISM
+Chapter 14: GANTT CHART
+Chapter 15: REFERENCES
+Fig. 4.1 —
+Fig. 4.2 —
+Fig. 4.3 —
+Fig. 7.1 —
+Fig. 7.2 —
+Fig. 8.1 —
+Fig. 8.2 —
+Fig. 8.3 —
+Fig. 8.4 —
+Fig. 8.5 —
+Fig. 8.6 —
+Fig. 8.7 —
+Fig. 8.8 —
+Fig. 8.9 —
+Fig. 8.10 —
+Fig. 8.11 —
+Fig. 8.12 —
+Fig. 13.1 —
+Fig. 13.2 —
+Fig. 14.1
+Table 1. Summary
+Table 2. Six-architecture
+Table 3. Technology
+Table 4. Dataset used
+Table 5. HAM10000
+Table 6. Backbone
+Table 7. Per-class
+Table 8. Single
+Table 9. Ablations
+Table 10. Operating
+Table 11. Parameters
