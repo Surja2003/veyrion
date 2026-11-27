@@ -100,3 +100,28 @@ a2.spines[['top', 'right']].set_visible(False)
 fig.tight_layout()
 fig.savefig(os.path.join(OUT, 'slide_ablation_robustness.png')); plt.close(fig)
 print('ok')
+
+# ── 4. design decisions (why 4 backbones, why these numbers) ──
+rows = [('5 → 4 backbones', 'All five: macro-F1 0.802' + NL + 'without EfficientNet-B4: 0.818 ± 0.001', 'EfficientNet-B4 removed'),
+        ('Fusion vs. averaging', 'Feature fusion 0.818' + NL + 'probability averaging 0.800', 'Feature-level fusion'),
+        ('4 vs. 2 backbones', 'Clean: 0.818 vs 0.821 (tie)' + NL + 'Phone-like drop: −0.227 vs −0.248 macro-F1', '4 kept (rule fixed in advance)'),
+        ('Metadata branch', 'Without metadata 0.803 vs 0.802', 'Kept; no gain on HAM10000'),
+        ('Tuning, TTA', 'Logit adj. 0.820, class biases 0.810,' + NL + 'TTA 0.815 — within seed spread', 'Not used'),
+        ('Reported number', 'Best seed 90.22%' + NL + 'mean of 3 seeds 89.88 ± 0.30%', 'Mean (best seed shown)'),
+        ('Earlier 90.3–90.6%', 'Epoch chosen on the reported images' + NL + '(no separate validation set)', 'Replaced by 89.88%')]
+fig, ax = plt.subplots(figsize=(10, 5.7))
+ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis('off')
+cols = [(1, 22, 'Decision'), (23, 48, 'Evidence (test set, 3 seeds)'), (71, 28, 'Outcome')]
+top, rh = 97, 12.4
+for x0, w, t in cols:
+    ax.add_patch(plt.Rectangle((x0, top - 7), w, 7, fc=BLUE, ec='white'))
+    ax.text(x0 + w / 2, top - 3.5, t, ha='center', va='center', color='white', fontsize=12.5, weight='bold')
+for k, (a, b, c) in enumerate(rows):
+    y = top - 7 - (k + 1) * rh
+    fc = '#eef3fa' if k % 2 == 0 else 'white'
+    for (x0, w, _), txt in zip(cols, (a, b, c)):
+        ax.add_patch(plt.Rectangle((x0, y), w, rh, fc=fc, ec='#c4d3e8', lw=0.8))
+        ax.text(x0 + w / 2, y + rh / 2, txt, ha='center', va='center', fontsize=11,
+                weight='bold' if x0 == 1 else 'normal', color=BLUE if x0 == 71 else '#222222')
+fig.savefig(os.path.join(OUT, 'slide_design_decisions.png'), bbox_inches='tight'); plt.close(fig)
+print('ok design')

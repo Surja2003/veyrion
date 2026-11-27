@@ -6,7 +6,35 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIG = os.path.join(HERE, 'figures')
-p = Presentation(os.path.join(HERE, '_deck_b.pptx'))
+import subprocess, sys
+ADD_SLIDE = os.environ.get('ADD_SLIDE', r'C:/Users/dasne/AppData/Local/Claude-Data/claude_pzs8sxrjxfjjc/local-agent-mode-sessions/'
+                           r'skills-plugin/b761f4eb-0e9a-401f-92bd-d1d4a8b9ebc2/d9268d9b-0ac3-486a-8c6b-1afe7ee2330a/'
+                           r'skills/pptx/scripts/add_slide.py')
+QUAL = all(os.path.exists(os.path.join(FIG, f)) for f in ['fig_qualitative_correct.png', 'fig_qualitative_errors.png'])
+E = 1 + int(QUAL)                      # extra figure slides after slide 16: design decisions (+ qualitative)
+import zipfile
+
+
+def slide_file(deck, n):
+    """File name (slideK.xml) of the n-th slide in presentation order."""
+    z = zipfile.ZipFile(deck)
+    pres = z.read('ppt/presentation.xml').decode('utf8')
+    rels = z.read('ppt/_rels/presentation.xml.rels').decode('utf8')
+    tgt = {}
+    for rel in re.findall(r'<Relationship [^>]*/>', rels):
+        i_, t_ = re.search(r'Id="([^"]+)"', rel), re.search(r'Target="slides/(slide\d+\.xml)"', rel)
+        if i_ and t_:
+            tgt[i_.group(1)] = t_.group(1)
+    return [tgt[r] for r in re.findall(r'<p:sldId [^>]*r:id="([^"]+)"', pres)][n - 1]
+
+
+src = os.path.join(HERE, '_deck_b.pptx')
+for k in range(E):
+    out_k = os.path.join(HERE, f'_deck_c{k + 1}.pptx')
+    subprocess.run([sys.executable, ADD_SLIDE, src, slide_file(src, 16), '--after', slide_file(src, 16 + k),
+                    '-o', out_k], check=True, stdout=subprocess.DEVNULL)
+    src = out_k
+p = Presentation(src)
 S = list(p.slides)
 LOG = []
 
@@ -81,17 +109,17 @@ sub(11, 'Backbones: Swin [6], ConvNeXt [7], EfficientNet [8], DenseNet [9], ResN
 sub(12, '7 classes; lesion-grouped split.', '7 classes; lesion-disjoint split: 6,651 train / 1,339 val / 2,025 test.')
 sub(13, 'five-backbone fusion reaches 90.62% accuracy, Macro-F1 0.8257 on HAM10000 [5].',
     'four-backbone fusion reaches 89.9% accuracy (best seed 90.2%) and Macro-F1 0.818 on an untouched, lesion-disjoint test set [5].')
-sub(17, 'Five 448-px backbones [6][7][8][9][10] are too heavy for a phone; inference runs on a server.',
+sub(17 + E, 'Five 448-px backbones [6][7][8][9][10] are too heavy for a phone; inference runs on a server.',
     'Four 448-px backbones [6][7][9][10] (145.8 M parameters) are too heavy for a phone; inference runs on a server.')
-sub(17, 'Dermoscopic training vs. real smartphone photos leaves a domain gap.',
+sub(17 + E, 'Dermoscopic training vs. real smartphone photos leaves a domain gap.',
     'Dermoscopic training vs. phone photos: simulated mild blur drops melanoma recall from 0.69 to 0.16.')
-sub(18, 'fuse five backbones [6][7][8][9][10] + metadata [13] so their errors de-correlate.',
+sub(18 + E, 'fuse five backbones [6][7][8][9][10] + metadata [13] so their errors de-correlate.',
     'fuse four backbones [6][7][9][10] + metadata [13]; a branch is kept only if the ablation shows it helps.')
-sub(18, 'Memory: cache backbone features and train only the compact fusion head.',
+sub(18 + E, 'Memory: cache backbone features and train only the compact fusion head.',
     'Memory: cache backbone features and train only the compact fusion head (45 ablation runs in 7 min).')
-sub(20, 'lesion-grouped split + augmentation.', 'lesion-disjoint train / val / test split + augmentation.')
-sub(20, 'Fine-tune 5 backbones; cache features.', 'Fine-tune 5 backbones (4 kept); cache features.')
-sub(20, 'Image vs image+metadata; validate.', '45-run ablation, operating points, robustness test.')
+sub(20 + E, 'lesion-grouped split + augmentation.', 'lesion-disjoint train / val / test split + augmentation.')
+sub(20 + E, 'Fine-tune 5 backbones; cache features.', 'Fine-tune 5 backbones (4 kept); cache features.')
+sub(20 + E, 'Image vs image+metadata; validate.', '45-run ablation, operating points, robustness test.')
 
 # ── figure slides 14 (model), 15 (results), 16 (ablation + robustness) ──
 set_picture(11, 'system_architecture_v3.png')
@@ -102,22 +130,35 @@ set_picture(15, 'slide_results.png')
 caption(15, ['Fig-3 : Results on the held-out, lesion-disjoint test set (2,025 images, 3 seeds)',
              'Every choice made on validation data; the test set was used once. Fusion beats every single backbone.'])
 set_picture(16, 'slide_ablation_robustness.png')
+set_picture(17, 'slide_design_decisions.png')
+caption(17, ['Fig-5 : Design decisions and the evidence behind them',
+             'Every decision was taken on validation data or by a rule fixed in advance; the test set only reports the outcome.'])
+if QUAL:
+    from PIL import Image as _I
+    a_, b_ = (_I.open(os.path.join(FIG, f)).convert('RGB') for f in ['fig_qualitative_correct.png', 'fig_qualitative_errors.png'])
+    w_ = max(a_.width, b_.width)
+    both = _I.new('RGB', (w_, a_.height + b_.height + 20), 'white')
+    both.paste(a_, ((w_ - a_.width) // 2, 0)); both.paste(b_, ((w_ - b_.width) // 2, a_.height + 20))
+    both.save(os.path.join(FIG, 'slide_qualitative.png'))
+    set_picture(18, 'slide_qualitative.png')
+    caption(18, ['Fig-6 : Model output on test images (top: correct, one per class; bottom: most frequent errors)',
+                 'Examples chosen by a fixed rule (median confidence), not by hand; bars = top-3 probabilities.'])
 caption(16, ['Fig-4 : Single branch vs fusion, and robustness to phone-like image degradation',
              'Every single backbone is weaker than the fusion. Under mild blur melanoma recall falls from 0.69 to 0.16; 4 backbones hold up better than 2.'])
 
 # ── manual page numbers: 14 -> 12, new 15 -> 13, 16 -> 14, later slides +2 ──
-for idx, num in [(15, 13), (16, 14)]:
+for idx, num in [(15, 13), (16, 14)] + [(16 + j, 14 + j) for j in range(1, E + 1)]:
     b = page_box(S[idx - 1])
     if b:
         r = b.text_frame.paragraphs[0].runs[0]
         r.text = re.sub(r'\d+', str(num), r.text)
-for idx in range(17, len(S) + 1):
+for idx in range(17 + E, len(S) + 1):
     b = page_box(S[idx - 1])
     if b:
         for para in b.text_frame.paragraphs:
             for r in para.runs:
                 if r.text.strip().isdigit():
-                    r.text = r.text.replace(r.text.strip(), str(int(r.text.strip()) + 2))
+                    r.text = r.text.replace(r.text.strip(), str(int(r.text.strip()) + 2 + E))
 
 # ── contents table: add the two new slides, renumber, new page numbers ──
 tbl_shape = [sh for sh in S[1].shapes if sh.has_table][0]
@@ -130,9 +171,9 @@ NS = '{http://schemas.openxmlformats.org/drawingml/2006/main}'
 pages = {'Introduction': '1', 'Literature Survey': '2-5', 'Summary of Literature Survey': '6',
          'Problem Definition + Solution Strategies': '7', 'Objectives': '8', 'System Architecture': '9',
          'Materialistic Findings': '10', 'Feasibility & Viability': '11', 'Model Working (Four-Backbone)': '12',
-         'Results, Ablation & Robustness': '13-14', 'Challenges and Bottlenecks': '15',
-         'Strategies to Overcome These Challenges': '16', 'Impact and Benefits': '17', 'Action Plan': '18',
-         'Gantt Chart': '19', 'References': '20'}
+         'Results, Ablation & Robustness': f'13-{14 + E}', 'Challenges and Bottlenecks': str(15 + E),
+         'Strategies to Overcome These Challenges': str(16 + E), 'Impact and Benefits': str(17 + E),
+         'Action Plan': str(18 + E), 'Gantt Chart': str(19 + E), 'References': str(20 + E)}
 
 
 def set_cell(tc, text):
