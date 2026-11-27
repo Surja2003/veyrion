@@ -250,7 +250,7 @@ def cell_text(snip, text):
 # ───────────────────────────── front matter ─────────────────────────────
 set_text('A five-backbone feature-fusion skin-lesion classifier',
          'A four-backbone feature-fusion skin-lesion classifier (Swin-T, ConvNeXt-B, DenseNet-201, multi-scale '
-         'ResNet-34) with patient-metadata fusion, reaching 89.88 ± 0.30% accuracy and Macro-F1 0.818 ± 0.001 on a '
+         'ResNet-34) with patient-metadata fusion, reaching 89.88 ± 0.30% accuracy (90.22% for the best seed) and Macro-F1 0.818 ± 0.001 on a '
          'lesion-disjoint HAM10000 test set (2,025 images, 3 seeds). Deployed via a FastAPI service and a '
          'cross-platform Flutter app (DARM).')
 set_text('This report presents a deep learning', 'This report presents a deep learning–based skin lesion '
@@ -264,7 +264,7 @@ set_text('In its realised form (Semester V), the system is a five-backbone',
          'lesion site) in a 3,968-dimensional representation, followed by a fusion head and a seven-class softmax. '
          'The data were divided into lesion-disjoint training (6,651), validation (1,339) and test '
          '(2,025) images; every model and threshold choice was made on validation data, and the test set was used '
-         'once. Over three random seeds the model reaches 89.88 ± 0.30% accuracy and a Macro-F1 of 0.818 ± 0.001, '
+         'once. Over three random seeds the model reaches 89.88 ± 0.30% accuracy (best seed 90.22%) and a Macro-F1 of 0.818 ± 0.001, '
          'ahead of every single backbone (best 0.803). A validation-tuned operating point raises melanoma recall from '
          '0.69 to 0.80, and a malignant-versus-benign referral rule reaches 94.5% sensitivity at 77.3% specificity. '
          'A robustness test shows that blur and low resolution, typical of phone photographs, sharply reduce melanoma '
@@ -734,7 +734,7 @@ set_text('The GPU availability challenge reflects a structural issue', 'The GPU 
 set_text('This study presents the design and implementation of a five-backbone', 'This study presents the design and '
          'implementation of a four-backbone feature-fusion skin-lesion classifier, developed across the PBL Semester '
          'III–V cycle at SMIT, SMU.')
-set_text('The realised model achieves 90.62% accuracy', 'The realised model achieves 89.88 ± 0.30% accuracy and a '
+set_text('The realised model achieves 90.62% accuracy', 'The realised model achieves 89.88 ± 0.30% accuracy (best seed 90.22%) and a '
          'Macro-F1 of 0.818 ± 0.001 across seven lesion categories on a lesion-disjoint test set, with effective-number '
          'sampling and focal loss for the class imbalance, a melanoma-oriented operating point with recall 0.80, a '
          'referral rule with 94.5% sensitivity, and end-to-end deployment through the DARM application.')

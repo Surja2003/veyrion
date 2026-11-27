@@ -51,7 +51,7 @@ fig.savefig(os.path.join(OUT, 'slide_architecture.png'), bbox_inches='tight'); p
 
 # ── 2. results panel ──
 fig = plt.figure(figsize=(10, 5.7))
-stats = [('89.9%', 'test accuracy' + NL + '(± 0.3, 3 seeds)'), ('0.818', 'macro-F1' + NL + '(best single: 0.803)'),
+stats = [('89.9%', 'test accuracy, 3-seed' + NL + 'mean (best seed 90.2%)'), ('0.818', 'macro-F1' + NL + '(best single: 0.803)'),
          ('0.80', 'melanoma recall' + NL + '(tuned operating point)'), ('94.5%', 'cancer referral' + NL + 'sensitivity (77% spec.)')]
 for k, (big, small) in enumerate(stats):
     y = 0.80 - k * 0.235

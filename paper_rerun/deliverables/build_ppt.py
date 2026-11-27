@@ -80,7 +80,7 @@ sub(11, 'Backbones: Swin [6], ConvNeXt [7], EfficientNet [8], DenseNet [9], ResN
     'Backbones: Swin [6], ConvNeXt [7], DenseNet [9], ResNet [10]; dataset HAM10000 [5].')
 sub(12, '7 classes; lesion-grouped split.', '7 classes; lesion-disjoint split: 6,651 train / 1,339 val / 2,025 test.')
 sub(13, 'five-backbone fusion reaches 90.62% accuracy, Macro-F1 0.8257 on HAM10000 [5].',
-    'four-backbone fusion reaches 89.9% accuracy and Macro-F1 0.818 on an untouched, lesion-disjoint test set [5].')
+    'four-backbone fusion reaches 89.9% accuracy (best seed 90.2%) and Macro-F1 0.818 on an untouched, lesion-disjoint test set [5].')
 sub(17, 'Five 448-px backbones [6][7][8][9][10] are too heavy for a phone; inference runs on a server.',
     'Four 448-px backbones [6][7][9][10] (145.8 M parameters) are too heavy for a phone; inference runs on a server.')
 sub(17, 'Dermoscopic training vs. real smartphone photos leaves a domain gap.',

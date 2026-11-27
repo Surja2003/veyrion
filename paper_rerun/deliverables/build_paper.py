@@ -181,7 +181,7 @@ ABSTRACT = (
     'sampling and a focal loss, and evaluates it under a strict protocol: lesion-disjoint training, '
     'validation and test subsets, every model and threshold choice made on validation data only, one '
     'evaluation on a 2,025-image test set, and three random seeds. The fused model reaches 89.88 ± 0.30% '
-    'accuracy and a macro-F1 of 0.818 ± 0.001, against 0.803 for the best single backbone and 0.800 for '
+    'accuracy (90.22% for the best of three seeds) and a macro-F1 of 0.818 ± 0.001, against 0.803 for the best single backbone and 0.800 for '
     'probability averaging. Ablations show that Swin-T and ConvNeXt-B contribute most and that '
     'every single backbone alone is clearly weaker than the fusion. A validation-tuned operating point raises '
     'melanoma recall from 0.69 to 0.80, and a malignant-versus-benign referral rule reaches 94.5% '
@@ -525,7 +525,7 @@ S.append(body(
 # VII. Conclusion
 S.append(h1('VII. Conclusion and Future Work'))
 S.append(body(
-    'A four-branch feature-fusion model with patient metadata reached 89.88% accuracy and 0.818 macro-F1 '
+    'A four-branch feature-fusion model with patient metadata reached 89.88 ± 0.30% accuracy (best seed 90.22%) and 0.818 macro-F1 '
     'on a lesion-disjoint test set under a protocol in which no decision used test data, outperforming '
     'every single backbone and probability averaging. Validation-tuned operating points raise melanoma '
     'recall to 0.80 and give a referral rule with 94.5% sensitivity, but sensitivity collapses under blur '
