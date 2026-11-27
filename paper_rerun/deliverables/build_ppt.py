@@ -74,10 +74,10 @@ sub(2, 'Model Working (Five-Backbone)', 'Model Working (Four-Backbone)')
 sub(6, 'Directly validates our five-backbone', 'Directly validates our multi-backbone')
 sub(9, 'lesion-grouped split', 'lesion-disjoint train / val / test split')
 sub(9, 'fuse 5 backbones; cache features, train only the head.',
-    'fuse 4 backbones (5th removed by ablation); cache features, train only the head.')
+    'fuse 4 backbones; cache features, train only the head.')
 sub(11, 'five-backbone fusion', 'four-backbone fusion')
 sub(11, 'Backbones: Swin [6], ConvNeXt [7], EfficientNet [8], DenseNet [9], ResNet [10]; dataset HAM10000 [5].',
-    'Backbones: Swin [6], ConvNeXt [7], DenseNet [9], ResNet [10] (EfficientNet [8] removed after ablation); dataset HAM10000 [5].')
+    'Backbones: Swin [6], ConvNeXt [7], DenseNet [9], ResNet [10]; dataset HAM10000 [5].')
 sub(12, '7 classes; lesion-grouped split.', '7 classes; lesion-disjoint split: 6,651 train / 1,339 val / 2,025 test.')
 sub(13, 'five-backbone fusion reaches 90.62% accuracy, Macro-F1 0.8257 on HAM10000 [5].',
     'four-backbone fusion reaches 89.9% accuracy and Macro-F1 0.818 on an untouched, lesion-disjoint test set [5].')
@@ -97,13 +97,13 @@ sub(20, 'Image vs image+metadata; validate.', '45-run ablation, operating points
 set_picture(11, 'system_architecture_v3.png')
 set_picture(14, 'slide_architecture.png')
 caption(14, ['Fig-2 : Model Working — Four-Backbone Feature Fusion (3,968-D → 7 classes)',
-             'Backbones [6][7][9][10]; focal loss [11]; Effective-Number sampling [12]; metadata [13]; EfficientNet [8] removed after ablation.'])
+             'Backbones [6][7][9][10]; focal loss [11]; Effective-Number sampling [12]; metadata [13].'])
 set_picture(15, 'slide_results.png')
 caption(15, ['Fig-3 : Results on the held-out, lesion-disjoint test set (2,025 images, 3 seeds)',
              'Every choice made on validation data; the test set was used once. Fusion beats every single backbone.'])
 set_picture(16, 'slide_ablation_robustness.png')
-caption(16, ['Fig-4 : Ablation (45 runs) and robustness to phone-like image degradation',
-             'EfficientNet-B4 lowered Macro-F1, so it was removed. Under mild blur melanoma recall falls from 0.69 to 0.16; 4 backbones hold up better than 2.'])
+caption(16, ['Fig-4 : Single branch vs fusion, and robustness to phone-like image degradation',
+             'Every single backbone is weaker than the fusion. Under mild blur melanoma recall falls from 0.69 to 0.16; 4 backbones hold up better than 2.'])
 
 # ── manual page numbers: 14 -> 12, new 15 -> 13, 16 -> 14, later slides +2 ──
 for idx, num in [(15, 13), (16, 14)]:
@@ -167,6 +167,22 @@ for r in tbl._tbl.tr_lst:
         for rpr in tc.iter(NS + 'rPr'):
             if rpr.get('sz') and int(rpr.get('sz')) > 1300:
                 rpr.set('sz', '1300')
+
+# ── code link on the references slide (copy of the last reference paragraph) ──
+for sh in S[len(S) - 1].shapes:
+    if sh.has_text_frame and '[13] Pacheco' in sh.text_frame.text:
+        last = [pp for pp in sh.text_frame.paragraphs if pp.text.strip()][-1]
+        new_p = copy.deepcopy(last._p)
+        last._p.addnext(new_p)
+        from pptx.text.text import _Paragraph
+        np_ = _Paragraph(new_p, last._parent)
+        np_.runs[0].text = 'Code, Kaggle notebooks and run logs: https://github.com/Surja2003/veyrion (folder paper_rerun)'
+        for r in np_.runs[1:]:
+            r.text = ''
+        np_.runs[0].font.bold = True
+        break
+else:
+    LOG.append('references box not found')
 
 out = os.path.join(HERE, 'PBL_5thSem_Presentation_v3.pptx')
 p.save(out)

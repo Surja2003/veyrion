@@ -25,18 +25,14 @@ items = [('Swin-T', 'Global attention' + NL + 'lesion asymmetry,' + NL + 'pigmen
          ('DenseNet-201', 'Feature reuse' + NL + 'diffuse cues', '#d7ecf3'),
          ('ResNet-34', 'Multi-scale: low /' + NL + 'mid / high edges' + NL + '→ structure', '#d7ecf3')]
 for k, (name, desc, fc) in enumerate(items):
-    x = 4 + k * 19
+    x = 12 + k * 20
     mkbox(ax, x, 25, 16, 13, '', fc=fc, ec='#8fb9c9')
     ax.text(x + 8, 34.8, name, ha='center', fontsize=8.6, weight='bold')
     ax.text(x + 8, 29.5, desc, ha='center', va='center', fontsize=8)
-mkbox(ax, 80, 25, 16, 13, '', fc='#f2f2f2', ec='#c0c0c0')
-ax.text(88, 34.8, 'EfficientNet-B4', ha='center', fontsize=8.6, weight='bold', color='#999999')
-ax.text(88, 29.5, 'Removed: lowered' + NL + 'macro-F1 (0.802 →' + NL + '0.818 without it)', ha='center', va='center',
-        fontsize=7.8, color='#888888')
 ax.text(50, 20.5, 'Different inductive biases → errors are de-correlated → fusion averages them out', ha='center',
         fontsize=10, weight='bold', color=TEAL_TX)
-ax.text(50, 16.2, 'Ablation on the held-out test set (3 seeds): removing Swin-T or ConvNeXt-B costs ~0.01 macro-F1,'
-        + NL + 'removing DenseNet-201 or ResNet-34 ~0.002; every single backbone alone is clearly weaker.',
+ax.text(50, 16.2, 'On the held-out test set (3 seeds), every single backbone alone - even with metadata -'
+        + NL + 'is clearly weaker than the four-backbone fusion.',
         ha='center', va='center', fontsize=8.5)
 bars = [('best single backbone', 0.803, '#8c8c8c'), ('probability averaging', 0.800, '#1f4e79'),
         ('4-backbone fusion', 0.818, TEAL_EC)]

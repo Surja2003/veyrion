@@ -1,4 +1,4 @@
-"""Update the PBL report (pbl/PBL_REPORT_2026_sem5_FINAL.docx) to the final four-backbone results.
+﻿"""Update the PBL report (pbl/PBL_REPORT_2026_sem5_FINAL.docx) to the final four-backbone results.
 
 Keeps the report's structure and its own paragraph formatting; rewrites outdated paragraphs in place,
 swaps old images for the new figures / Kaggle log excerpts, adds sections 8.6-8.8 and new tables,
@@ -184,6 +184,15 @@ def swap_image_before(caption_snip, fname, width_in):
     x = x[:ds] + d + x[de:]
 
 
+def delete_figure(caption_snip):
+    """Delete a figure: the paragraph holding the drawing just before the caption, through the caption."""
+    global x
+    cs, ce = para_span(caption_snip)
+    ds = x.rfind('<w:drawing>', 0, cs)
+    ps = max(x.rfind('<w:p ', 0, ds), x.rfind('<w:p>', 0, ds))
+    x = x[:ps] + x[ce:]
+
+
 DOCPR = [900]
 
 
@@ -252,9 +261,8 @@ set_text('This report presents a deep learning', 'This report presents a deep le
 set_text('In its realised form (Semester V), the system is a five-backbone',
          'In its realised form (Semester V), the system is a four-backbone feature-fusion classifier that combines '
          'Swin-T, ConvNeXt-B, DenseNet-201 and a multi-scale ResNet-34 encoder with patient metadata (age, sex and '
-         'lesion site) in a 3,968-dimensional representation, followed by a fusion head and a seven-class softmax. A '
-         'fifth backbone, EfficientNet-B4, was trained and tested but removed because the ablation showed that it '
-         'lowered Macro-F1. The data were divided into lesion-disjoint training (6,651), validation (1,339) and test '
+         'lesion site) in a 3,968-dimensional representation, followed by a fusion head and a seven-class softmax. '
+         'The data were divided into lesion-disjoint training (6,651), validation (1,339) and test '
          '(2,025) images; every model and threshold choice was made on validation data, and the test set was used '
          'once. Over three random seeds the model reaches 89.88 ± 0.30% accuracy and a Macro-F1 of 0.818 ± 0.001, '
          'ahead of every single backbone (best 0.803). A validation-tuned operating point raises melanoma recall from '
@@ -303,7 +311,7 @@ set_text('The rise of Vision Transformers represents the most recent', 'The rise
 set_text('Objective 1: Design and implement a five-backbone', '**Objective 1:** Design and implement a multi-backbone '
          'feature-fusion classifier with patient-metadata fusion, targeting a Macro-F1 ≥ 0.80 on a lesion-disjoint '
          'seven-class test set; the final model uses four backbones (Swin-T, ConvNeXt-B, DenseNet-201 and a '
-         'multi-scale ResNet-34) after EfficientNet-B4 was removed by ablation.')
+         'multi-scale ResNet-34).')
 set_text('Objective 2: Establish the theoretical and empirical framework', '**Objective 2:** Evaluate the model under a '
          'strict protocol: lesion-disjoint training, validation and test subsets, three random seeds, ablation of every '
          'component, clinically oriented operating points and robustness to phone-like image degradation.')
@@ -323,9 +331,7 @@ set_text('4.1 How the Five-Backbone Model Works', '4.1 How the Four-Backbone Mod
 set_text('An input image is resized to 448×448 and normalised with ImageNet statistics, then passed through each of the five',
          'An input image is resized to 448×448 and normalised with ImageNet statistics, then passed through each of '
          'the four branches:')
-set_text('•  EfficientNet-B4 — a compound-scaled CNN', '•  EfficientNet-B4 — a compound-scaled CNN [12] (1792-D). It '
-         'was trained and evaluated as a fifth branch, but the ablation (Section 8.6) showed that removing it raised '
-         'Macro-F1 from 0.802 to 0.818, so it is not part of the final model.')
+delete_para('•  EfficientNet-B4 — a compound-scaled CNN')
 set_text('The branch outputs (768 + 1024 + 1792', 'The branch outputs (768 + 1024 + 1920 + 128 from the ResNet '
          'bottleneck + 128 metadata) are concatenated to 3,968 dimensions and fed to the fusion head: Linear(3968→1024) '
          '→ LayerNorm → GELU → Dropout(0.4) → Linear(1024→256) → LayerNorm → GELU → Dropout(0.3) → Linear(256→7) → '
@@ -354,11 +360,8 @@ set_text('The central design decision is to combine five architecturally differe
          'that blind spot.')
 set_text('The five branches here are deliberately drawn from different families',
          'The four branches are drawn from different families: a shifted-window transformer (global attention), a '
-         'modern wide-context CNN, a dense-connectivity CNN and a multi-scale residual encoder. The ablation in Section '
-         '8.6 measures each choice on held-out data: removing Swin-T or ConvNeXt-B costs about 0.01 Macro-F1, removing '
-         'DenseNet-201 or ResNet-34 about 0.002, and every single backbone alone is clearly weaker than the fusion. A '
-         'fifth branch, EfficientNet-B4, made the fusion worse and was removed — more branches are not automatically '
-         'better. Under simulated phone-camera blur and low resolution, the four-branch model also keeps 81–85% '
+         'modern wide-context CNN, a dense-connectivity CNN and a multi-scale residual encoder. Section 8.6 '
+         'shows on held-out data that every single backbone alone is clearly weaker than the fusion. Under simulated phone-camera blur and low resolution, the four-branch model also keeps 81–85% '
          'cancer sensitivity against 64–77% for a two-branch Swin-T + ConvNeXt-B model, which is why the four-branch '
          'design was kept. The most persistent residual error — melanoma confused with naevus — is exactly the kind of '
          'shared blind spot that motivates architectural diversity.')
@@ -448,7 +451,7 @@ set_text('EfficientNet-B4: Compound-scaled CNN; pre-trained on ImageNet', '**Swi
          'fusion head).')
 set_text('DenseNet-201: Densely connected CNN', '**DenseNet-201:** densely connected CNN; the last dense blocks are '
          'fine-tuned with BatchNorm frozen, geometric and colour augmentation and effective-number sampling. Feature '
-         'vector: 1,920-D. EfficientNet-B4 (1,792-D) was trained the same way but removed after the ablation.')
+         'vector: 1,920-D.')
 set_text('Feature representations from all five backbones', 'Feature representations from the four backbones and the '
          'metadata branch are concatenated into a 3,968-dimensional vector and passed through the fusion head (Linear '
          '3968→1024 → LayerNorm → GELU → Dropout 0.4 → Linear 1024→256 → LayerNorm → GELU → Dropout 0.3 → Linear 256→7 '
@@ -462,7 +465,6 @@ insert_after('Feature representations from the four backbones', tcap('Table 6. B
      ['ConvNeXt-B', '1×10⁻⁵ → 8×10⁻⁵ / 5×10⁻⁴', '1×10⁻³', '20', 'shuffle; CE, label smoothing 0.1'],
      ['DenseNet-201', '1×10⁻⁴ / 1×10⁻³', '1×10⁻⁴', '30', 'effective-number; CE'],
      ['ResNet-34 (multi-scale)', '1×10⁻⁵ → 1×10⁻⁴ / 5×10⁻⁴', '1×10⁻³', '20', 'shuffle; CE, label smoothing 0.1'],
-     ['EfficientNet-B4 (removed)', '1×10⁻⁴ / 1×10⁻³', '1×10⁻⁴', '30', 'effective-number; CE'],
      ['Fusion head', '1×10⁻³', '1×10⁻⁴', '≤ 60', 'effective-number; focal (γ = 2)']],
     [1900, 2300, 1200, 900, 2726]) + note('All models: AdamW, EMA weights with warm-up, image size 448×448, batch 64 '
                                          '(16 × 4 gradient accumulation), 2-epoch warm-up then cosine decay, one T4 GPU.'))
@@ -549,33 +551,30 @@ for cap, img, txt in [
          '(05_backbone_convnext_v2), including per-epoch EMA and live validation scores: test accuracy 88.40%, Macro-F1 '
          '0.803.'),
         ('Fig. 8.7 — Multi-Scale', 'log_03_resnet.png', 'Fig. 8.7 — Excerpt of the multi-scale ResNet-34 run log '
-         '(03_backbone_resnet_v2): test accuracy 85.73%, Macro-F1 0.648.'),
-        ('Fig. 8.8 — EfficientNet-B4', 'log_01_efficientnet.png', 'Fig. 8.8 — Excerpt of the EfficientNet-B4 run log '
-         '(01_backbone_efficientnet_v2): test accuracy 82.62%, Macro-F1 0.713 (an earlier run without EMA warm-up '
-         'reached only 31%).')]:
+         '(03_backbone_resnet_v2): test accuracy 85.73%, Macro-F1 0.648.')]:
     swap_image_before(cap, img, 6.0)
     set_text(cap, txt)
+delete_figure('Fig. 8.8 — EfficientNet-B4')
 set_text('8.4 Grandmaster Teacher Fusion Ensemble Results', '8.5 Feature-Fusion Results')
 set_text('Following standalone backbone convergence, the 5,760-dimensional',
          'After the backbones were frozen, their cached features (Swin-T 768-D, ConvNeXt-B 1,024-D, DenseNet-201 1,920-D, '
          'ResNet-34 448-D projected to 128-D) and the 128-D metadata embedding were fused by the head described in '
          'Chapter 4. Table 8 compares, on the same 2,025 test images, each backbone alone, plain averaging of the four '
-         'backbones’ probabilities, and the feature-level fusion; Fig. 8.9 shows the run log.')
+         'backbones’ probabilities, and the feature-level fusion; Fig. 8.8 shows the run log.')
 insert_after('After the backbones were frozen, their cached features', tcap('Table 8. Single backbones versus fusion on '
              'the 2,025-image test set.') + table(
     ['Model', 'Accuracy (%)', 'Macro-F1', 'Weighted F1', 'MEL recall', 'AUC'],
-    [['EfficientNet-B4', '82.62', '0.713', '0.830', '0.685', '0.964'],
-     ['DenseNet-201', '85.33', '0.762', '0.853', '0.643', '0.959'],
+    [['DenseNet-201', '85.33', '0.762', '0.853', '0.643', '0.959'],
      ['ResNet-34 (multi-scale)', '85.73', '0.648', '0.850', '0.622', '0.956'],
      ['Swin-T', '88.44', '0.795', '0.882', '0.672', '0.963'],
      ['ConvNeXt-B', '88.40', '0.803', '0.881', '0.630', '0.979'],
      ['Probability averaging (4)', '88.79', '0.800', '0.885', '0.647', '0.982'],
      ['Fusion, mean of 3 seeds', '89.88 ± 0.30', '0.818 ± 0.001', '0.897', '0.691', '0.977'],
      ['Fusion, seed ensemble', '89.88', '0.817', '0.896', '0.689', '0.979']],
-    [2426, 1500, 1500, 1200, 1200, 1200], bold_rows=(6,)) + note('Single backbones and probability averaging use seed 42; '
+    [2426, 1500, 1500, 1200, 1200, 1200], bold_rows=(5,)) + note('Single backbones and probability averaging use seed 42; '
                                                                  'AUC = macro one-vs-rest.'))
 swap_image_before('Fig. 8.9 — Final Publication-Ready', 'log_06_fusion.png', 6.0)
-set_text('Fig. 8.9 — Final Publication-Ready', 'Fig. 8.9 — Excerpt of the final fusion run log (01_fusion_v3): test '
+set_text('Fig. 8.9 — Final Publication-Ready', 'Fig. 8.8 — Excerpt of the final fusion run log (01_fusion_v3): test '
          'results of the three seeds, their mean ± SD and the seed ensemble.')
 
 new_sections = (
@@ -600,15 +599,12 @@ new_sections = (
            ['ConvNeXt-B only', '88.86 ± 0.66', '0.800 ± 0.013', '0.672'],
            ['DenseNet-201 only', '85.53 ± 0.26', '0.766 ± 0.002', '0.629'],
            ['ResNet-34 only', '84.97 ± 0.22', '0.724 ± 0.004', '0.657'],
-           ['EfficientNet-B4 only', '84.26 ± 0.48', '0.722 ± 0.009', '0.611'],
            ['Random sampler + CE', '89.30 ± 0.22', '0.801 ± 0.007', '0.656'],
            ['Effective-number sampler + CE', '89.32 ± 0.20', '0.801 ± 0.009', '0.654'],
            ['Random sampler + focal loss', '89.28 ± 0.17', '0.792 ± 0.008', '0.644'],
            ['No metadata', '89.27 ± 0.36', '0.803 ± 0.008', '0.667']],
           [3826, 1800, 1800, 1600], bold_rows=(5,)) +
     note('Single-branch rows include metadata; sampler, loss and metadata rows modify the five-branch model.') +
-    image_para('log_07_ablation.png', 6.0) +
-    fcap('Fig. 8.10 — Excerpt of the ablation run log (07_ablation_v2).') +
     body('The two-branch Swin-T + ConvNeXt-B model ties the final model on clean test images (0.821 ± 0.006) and is '
          'lighter, but it varies more across seeds. The choice between the two was made on robustness (Section 8.8) with '
          'a decision rule fixed before that experiment was run.') +
@@ -636,20 +632,20 @@ new_sections = (
     body('Rural users would photograph lesions with phone cameras rather than dermatoscopes. To approximate this, '
          'following the corruption-benchmark idea of [22], the test images were degraded by Gaussian blur, JPEG '
          'compression, downscaling, Gaussian noise and dim warm lighting, each at a mild and a severe level, while the '
-         'fusion heads and referral thresholds stayed as trained on clean data (notebook 13_robustness_v3, Fig. 8.11). '
+         'fusion heads and referral thresholds stayed as trained on clean data (notebook 13_robustness_v3, Fig. 8.9). '
          'All degradations except mild lighting cause large losses: mild blur alone lowers the melanoma recall of the '
          'final model from 0.69 to 0.16, and severe noise reduces cancer sensitivity to 0.19.') +
     image_para('fig4_robustness.png', 4.6) +
-    fcap('Fig. 8.11 — Test Macro-F1 (top) and cancer sensitivity at the validation 0.95 operating point (bottom) under '
+    fcap('Fig. 8.9 — Test Macro-F1 (top) and cancer sensitivity at the validation 0.95 operating point (bottom) under '
          'simulated degradation, for the two-branch and the final four-branch model; m = mild, s = severe.') +
     body('Averaged over the ten conditions, Macro-F1 drops by 0.227 for the four-branch model and 0.248 for the two-branch '
          'model, and cancer sensitivity by 0.190 and 0.214. Under blur and low resolution the four-branch model keeps '
          '81–85% cancer sensitivity against 64–77% for the two-branch model. By the rule fixed in advance (a smaller '
-         'average drop of at least 0.01 Macro-F1 or 0.02 sensitivity), the four-branch model was selected (Fig. 8.12). '
+         'average drop of at least 0.01 Macro-F1 or 0.02 sensitivity), the four-branch model was selected (Fig. 8.10). '
          'The same test also shows that neither model is yet suitable for smartphone photographs without further '
          'training.') +
     image_para('log_13_robustness.png', 6.0) +
-    fcap('Fig. 8.12 — Excerpt of the robustness run log (13_robustness_v3) with the pre-registered decision rule.'))
+    fcap('Fig. 8.10 — Excerpt of the robustness run log (13_robustness_v3) with the pre-registered decision rule.'))
 insert_before('8.5 Architectural Complexity', new_sections)
 set_text('8.5 Architectural Complexity', '8.9 Model Complexity and Latency')
 set_text('A detailed complexity dissection reveals three foundational', 'Table 11 lists the measured cost of each '
@@ -673,6 +669,46 @@ insert_after('3. Measured cost:', tcap('Table 11. Parameters, operations and lat
     [2626, 1600, 1400, 1600, 1800], bold_rows=(5,)) + note('GPU timing with fp16 autocast; CPU timing in fp32; medians of '
                                                           'repeated runs on Kaggle.'))
 
+QUAL = all(os.path.exists(os.path.join(FIG, f)) for f in ['fig_qualitative_correct.png', 'fig_qualitative_errors.png'])
+design = (sec('8.11 Design Decisions and the Evidence Behind Them' if QUAL else '8.10 Design Decisions and the Evidence Behind Them') +
+          body('Several choices in this project may look inconsistent at first: the plan in Chapter 4 listed six '
+               'architectures, five backbones were trained and four were kept; a two-branch model scores as high on '
+               'clean images; and the reported accuracy is lower than in the earlier version of this work. Table 12 '
+               'lists each decision with the evidence behind it. Every decision was taken on validation data or by a '
+               'rule fixed in advance; the test set only reports the outcome.') +
+          tcap('Table 12. Design decisions and the evidence behind them.') +
+          table(['Decision', 'Evidence (test set, 3 seeds)', 'Outcome'],
+                [['Five → four backbones', 'All five branches: Macro-F1 0.802; without EfficientNet-B4: 0.818 ± 0.001 (Table 9)', 'EfficientNet-B4 removed'],
+                 ['Feature fusion vs. averaging', 'Fusion 0.818; averaging the four backbones’ probabilities 0.800 (Table 8)', 'Feature-level fusion'],
+                 ['Four vs. two backbones', 'Clean images: 0.818 vs. 0.821 ± 0.006 (a tie). Average drop under degradation: Macro-F1 −0.227 vs. −0.248; cancer sensitivity −0.190 vs. −0.214 (Section 8.8)', 'Four kept, by a rule fixed before the test'],
+                 ['Metadata branch', 'Without metadata 0.803 vs. 0.802 (five-branch model)', 'Kept; no measurable gain on HAM10000'],
+                 ['Post-hoc tuning and TTA', 'Prior logit adjustment 0.820, free class biases 0.810, TTA 0.815 — all within the seed spread (Section 8.7)', 'Not used'],
+                 ['Reported number', 'Seed 42 alone: 90.22%; mean of three seeds: 89.88 ± 0.30%', 'Mean of three seeds reported'],
+                 ['Earlier 90.32–90.62%', 'Epoch chosen on the same images that were reported; no separate validation set', 'Replaced by 89.88% on untouched test images']],
+                [2200, 4526, 2300]) +
+          note('Macro-F1 on the 2,025-image lesion-disjoint test set unless stated otherwise.'))
+code_avail = (sec('8.12 Code and Run Logs' if QUAL else '8.11 Code and Run Logs') +
+              body('All experiments were run as Kaggle notebooks: the lesion-disjoint split, backbone fine-tuning, '
+                   'feature fusion, ablation, post-hoc tuning, test-time augmentation, robustness, cost and the '
+                   'qualitative examples. The code, the notebooks and the run logs are available at '
+                   'https://github.com/Surja2003/veyrion (folder paper_rerun).'))
+if QUAL:
+    qual = (sec('8.10 Qualitative Results') +
+            body('Fig. 8.11 and Fig. 8.12 show test images with the predictions of the seed ensemble (notebook '
+                 '16_qualitative_v3). The examples were chosen by a fixed rule rather than by hand: for every class, '
+                 'the correctly classified image whose confidence is the median of that class (a typical case, not '
+                 'the best one); and for the five most frequent confusions, the misclassified image with the median '
+                 'confidence. The bars give the three most probable classes. The most frequent error is melanoma '
+                 'predicted as naevus (59 of 238 melanomas), the confusion that the referral operating point of '
+                 'Section 8.7 is designed to catch.') +
+            image_para('fig_qualitative_correct.png', 6.2) +
+            fcap('Fig. 8.11 — Correctly classified test images, one typical case per class (green frame).') +
+            image_para('fig_qualitative_errors.png', 6.2) +
+            fcap('Fig. 8.12 — Misclassified test images for the five most frequent confusions (red frame).'))
+else:
+    qual = ''
+insert_after('repeated runs on Kaggle', qual + design + code_avail)
+
 # ───────────────────────────── chapters 9-12 ─────────────────────────────
 set_text('GPU Availability: keeping five backbones', '**GPU Availability:** keeping several 448-pixel backbones in memory '
          'at once is infeasible on the 16 GB Kaggle T4/P100 GPUs. This was solved by extracting and caching each '
@@ -685,7 +721,7 @@ bul_rpr = re.search(r'<w:rPr>.*?</w:rPr>', x[s:e], re.S).group(0).replace('<w:b 
 insert_after('the Nevus class makes up',
              P('**An EMA bug that looked like a weak model:** an exponential moving average without warm-up (decay '
                '0.9998, updated every fourth step) still held about half of its initial weights after 30 epochs '
-               '(0.9998³⁷²⁰ ≈ 0.47). This made EfficientNet-B4 appear to reach only 31% accuracy; adding a warm-up and '
+               '(0.9998³⁷²⁰ ≈ 0.47). This made one backbone appear to reach only 31% accuracy; adding a warm-up and '
                'copying BatchNorm statistics fixed it (82.6%).', bul_ppr, bul_rpr) +
              P('**Optimistic evaluation:** the first version selected its epoch on the same images it reported on '
                '(90.32–90.62%). Re-running everything with a separate validation set gave 89.88% on untouched test '
@@ -794,9 +830,9 @@ rebuild_list('Figure No.', [
     ('Fig. 8.2', 'Test confusion matrix of the fusion ensemble'), ('Fig. 8.3', 'DARM application user flow (step by step)'),
     ('Fig. 8.4', 'DenseNet-201 run log (excerpt)'), ('Fig. 8.5', 'Swin-T run log (excerpt)'),
     ('Fig. 8.6', 'ConvNeXt-B run log (excerpt)'), ('Fig. 8.7', 'Multi-scale ResNet-34 run log (excerpt)'),
-    ('Fig. 8.8', 'EfficientNet-B4 run log (excerpt)'), ('Fig. 8.9', 'Final fusion run log (excerpt)'),
-    ('Fig. 8.10', 'Ablation run log (excerpt)'), ('Fig. 8.11', 'Robustness to phone-like degradation'),
-    ('Fig. 8.12', 'Robustness run log (excerpt)'), ('Fig. 13.1', 'Turnitin Originality Report'),
+    ('Fig. 8.8', 'Final fusion run log (excerpt)'), ('Fig. 8.9', 'Robustness to phone-like degradation'),
+    ('Fig. 8.10', 'Robustness run log (excerpt)')] + ([('Fig. 8.11', 'Qualitative results: correct predictions'),
+    ('Fig. 8.12', 'Qualitative results: most frequent errors')] if QUAL else []) + [('Fig. 13.1', 'Turnitin Originality Report'),
     ('Fig. 13.2', 'Turnitin AI Writing Overview'), ('Fig. 14.1', 'Gantt Chart')])
 rebuild_list('S.I. No.', [
     ('1', 'Table 1 – Summary of related work in automated skin lesion classification'),
@@ -806,12 +842,13 @@ rebuild_list('S.I. No.', [
     ('5', 'Table 5 – HAM10000 class counts per subset'), ('6', 'Table 6 – Backbone and fusion-head training settings'),
     ('7', 'Table 7 – Per-class test performance of the fusion ensemble'),
     ('8', 'Table 8 – Single backbones versus fusion'), ('9', 'Table 9 – Ablation study'),
-    ('10', 'Table 10 – Clinical operating points'), ('11', 'Table 11 – Model complexity and latency')])
+    ('10', 'Table 10 – Clinical operating points'), ('11', 'Table 11 – Model complexity and latency'),
+    ('12', 'Table 12 – Design decisions and evidence')])
 
 # Fig. 4.3 caption (image kept; it illustrates complementary families)
 try:
     set_text('Fig. 4.3 — Complementary', 'Fig. 4.3 — Complementary representation families: diverse inductive biases de-correlate '
-             'errors, so fusion generalises better than a single backbone (EfficientNet-B4 was later removed by ablation).')
+             'errors, so fusion generalises better than a single backbone.')
 except KeyError:
     LOG.append('Fig. 4.3 caption not found')
 
@@ -851,8 +888,219 @@ out.append(x[last:])
 x = ''.join(out)
 LOG.append(f'font sizes: {n16} titles at 16 pt, {n14} section headings at 14 pt')
 
+try:
+    set_text('Motivates EfficientNet/ConvNeXt choice', 'Motivates ConvNeXt choice')
+except KeyError:
+    LOG.append('lit-review cell not found')
+# references [1]-[9]: corrected against Crossref / OpenAlex (Nov 2026)
+REF_FIX = [
+    ('[1] Nawaz, K. et al.', '[1] Nawaz, K., Zanib, A., Shabir, I., Li, J., Wang, Y., Mahmood, T., & Rehman, A. (2025). Skin cancer '
+     'detection using dermoscopic images with convolutional neural network. Scientific Reports, 15, 7252. '
+     'https://doi.org/10.1038/s41598-025-91446-6'),
+    ('[2] Khadija, Atika Iqra', '[2] Esteva, A., Kuprel, B., Novoa, R. A., Ko, J., Swetter, S. M., Blau, H. M., & Thrun, S. (2017). '
+     'Dermatologist-level classification of skin cancer with deep neural networks. Nature, 542(7639), 115–118. '
+     'https://doi.org/10.1038/nature21056'),
+    ('[3] Khan, M. A., Mazhar', '[3] Khan, M. A., Mazhar, T., Ali, M. D., Khattak, U. F., Shahzad, T., Saeed, M. M., & Hamam, H. (2025). '
+     'Automatic melanoma and non-melanoma skin cancer diagnosis using advanced adaptive fine-tuned convolution neural '
+     'networks. Discover Oncology, 16, 645. https://doi.org/10.1007/s12672-025-02279-8'),
+    ('[4] Imran, A., Nasir', '[4] Imran, A., Nasir, A., Bilal, M., Sun, G., Alzahrani, A., & Almuhaimeed, A. (2022). Skin cancer '
+     'detection using combined decision of deep learners. IEEE Access, 10, 118198–118212. '
+     'https://doi.org/10.1109/ACCESS.2022.3220329'),
+    ('[5] Ansari, U. B.', '[5] Ansari, U. B., & Sarode, T. (2017). Skin cancer detection using image processing. International '
+     'Research Journal of Engineering and Technology (IRJET), 4(4), 2875–2880.'),
+    ('[6] Kumar, S., Dwivedi', '[6] Kumar, S., Dwivedi, A., Perwej, Y., Haidari, M., Singh, S., & Gurusamy, N. (2025). A smart '
+     'IoT–image processing system for real-time skin cancer detection. Journal of Neonatal Surgery. '
+     'https://www.jneonatalsurg.com/index.php/jns/article/view/4330'),
+    ('[7] Roky, A. H.', '[7] Roky, A. H., Islam, M. M., Ahasan, A. M. F., Mostaq, M. S., Mahmud, M. Z., Amin, M. N., & Mahmud, '
+     'M. A. (2025). Overview of skin cancer types and prevalence rates across continents. Cancer Pathogenesis and '
+     'Therapy, 3(2), 89–100. https://doi.org/10.1016/j.cpt.2024.08.002'),
+    ('[8] Tschandl, P.', '[8] Tschandl, P., Rosendahl, C., & Kittler, H. (2018). The HAM10000 dataset, a large collection of '
+     'multi-source dermatoscopic images of common pigmented skin lesions. Scientific Data, 5, 180161. '
+     'https://doi.org/10.1038/sdata.2018.161'),
+    ('[9] Ashtikar', '[9] Erbay, H., Abulgasim, Y. M., Özer, D. E., & Ertürk, F. (2025). Enhancing multi-class skin lesion '
+     'diagnosis through ensemble learning of CNN and transformer architectures. Engineering Science and Technology, '
+     'an International Journal, 70, 102145. https://doi.org/10.1016/j.jestch.2025.102145'),
+    ('Nawaz et al. (2025), Nature', 'Nawaz et al. (2025), Scientific Reports'),
+    ('Khadija et al. (2025), Scientific Reports', 'Esteva et al. (2017), Nature'),
+    ('CNN-based approach on large dermoscopic datasets', 'Deep CNN trained on 129,450 clinical images'),
+    ('Deep CNNs exceed dermatologists with diverse data', 'CNN performs on par with 21 dermatologists'),
+]
+for snip, txt in REF_FIX:
+    try:
+        set_text(snip, txt)
+        if snip.startswith('['):
+            s_, e_ = para_span(txt[:16])
+            p_ = x[s_:e_]
+            p_ = re.sub(r'<w:rStyle w:val="Hyperlink"\s*/>', '', p_)
+            p_ = re.sub(r'<w:u [^>]*/>', '', p_)
+            p_ = re.sub(r'<w:color [^>]*/>', '', p_)
+            x = x[:s_] + p_ + x[e_:]
+    except KeyError:
+        LOG.append(f'reference fix not found: {snip}')
+# ───────────────────────────── layout: remove blank pages and big gaps ─────────────────────────────
+try:
+    set_text('Placeholders are provided for the current application screenshots',
+             ''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', x[slice(*para_span(
+                 'Placeholders are provided for the current application screenshots'))]))
+             .replace(' Placeholders are provided for the current application screenshots.', '')
+             .replace('&amp;', '&'))
+except KeyError:
+    LOG.append('placeholder sentence not found')
+try:
+    delete_para('Insert the corresponding screenshots into the frames below')
+except KeyError:
+    LOG.append('"Insert the corresponding screenshots" not found')
+try:
+    s_, e_ = para_span('reproduced on the following pages, each on its own page')
+    x = x[:s_] + x[s_:e_].replace('reproduced on the following pages, each on its own page', 'reproduced below') + x[e_:]
+except KeyError:
+    LOG.append('chapter 13 intro not found')
+
+
+def body_elements(xml):
+    b0 = xml.find('<w:body>') + len('<w:body>')
+    b1 = xml.rfind('</w:body>')
+    els, i = [], b0
+    while i < b1:
+        m = re.compile(r'<w:(p|tbl|sectPr|bookmarkStart|bookmarkEnd)[ >/]').search(xml, i, b1)
+        if not m:
+            break
+        tag, s0 = m.group(1), m.start()
+        if xml[s0:s0 + 200].split('>', 1)[0].endswith('/'):
+            e0 = xml.find('>', s0) + 1
+        else:
+            depth, j = 0, s0
+            op, cl = re.compile(rf'<w:{tag}[ >]'), f'</w:{tag}>'
+            while True:
+                a = op.search(xml, j)
+                c = xml.find(cl, j)
+                if a and a.start() < c:
+                    depth += 1; j = a.end()
+                else:
+                    depth -= 1; j = c + len(cl)
+                    if depth == 0:
+                        break
+            e0 = j
+        els.append([tag, xml[s0:e0]])
+        i = e0
+    return xml[:b0], els, xml[b1:]
+
+
+def ptxt(p):
+    return ''.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', p)).strip()
+
+
+def is_empty(el):
+    t, p = el
+    return (t == 'p' and not ptxt(p) and '<w:drawing' not in p and '<w:sectPr' not in p
+            and 'w:type="page"' not in p and '<w:fldChar' not in p)
+
+
+def is_br_only(el):
+    t, p = el
+    return t == 'p' and 'w:type="page"' in p and not ptxt(p) and '<w:drawing' not in p and '<w:sectPr' not in p
+
+
+SPACER = ('<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="40" w:lineRule="exact" /><w:rPr>'
+          '<w:sz w:val="2" /><w:szCs w:val="2" /></w:rPr></w:pPr></w:p>')
+head, els, tail = body_elements(x)
+n_del = n_pbb = n_sp = 0
+k = 0
+while k < len(els):
+    tag, p = els[k]
+    if tag == 'p' and '<w:pageBreakBefore' in p:
+        j = k - 1
+        while j >= 0 and (is_empty(els[j]) or is_br_only(els[j]) or els[j][0].startswith('bookmark')):
+            if els[j][0] == 'p':
+                del els[j]; k -= 1; n_del += 1
+            j -= 1
+        if k > 0 and els[k - 1][0] == 'p' and '<w:sectPr' in els[k - 1][1]:
+            els[k][1] = re.sub(r'<w:pageBreakBefore\s*/>', '', els[k][1]); n_pbb += 1
+    k += 1
+# page-break paragraphs between two tables -> tiny spacer (the next table flows to the next page on its own)
+for k in range(1, len(els) - 1):
+    if is_br_only(els[k]) and els[k - 1][0] == 'tbl' and els[k + 1][0] == 'tbl':
+        els[k] = ['p', SPACER]; n_sp += 1
+# consecutive page breaks (with empty paragraphs between/after) collapse to one; drop a break left before 8.5
+k = 0
+while k < len(els):
+    if is_br_only(els[k]):
+        j = k + 1
+        while j < len(els) and (is_empty(els[j]) or is_br_only(els[j])):
+            j += 1
+        nxt = ptxt(els[j][1]) if j < len(els) else ''
+        if nxt.startswith('8.5 Feature-Fusion'):
+            del els[k:j]; n_del += j - k
+            continue
+        if j - k > 1:
+            del els[k + 1:j]; n_del += j - k - 1
+    k += 1
+# leftover gaps before these chapter-8 sections
+for k in range(len(els)):
+    if els[k][0] == 'p' and ptxt(els[k][1]).startswith(('8.2 The DARM', '8.3 Inference Latency', '8.4 Training Logs')):
+        j = k - 1
+        while j >= 0 and (is_empty(els[j]) or is_br_only(els[j])):
+            els[j] = ['p', '']; n_del += 1; j -= 1
+els = [e for e in els if e[1]]
+# empty paragraphs at the top of a new section page
+k = 0
+while k < len(els) - 1:
+    if els[k][0] == 'p' and '<w:sectPr' in els[k][1]:
+        while k + 1 < len(els) and is_empty(els[k + 1]):
+            del els[k + 1]; n_del += 1
+    k += 1
+x = head + ''.join(p for _, p in els) + tail
+LOG.append(f'layout: {n_del} empty/break paragraphs removed, {n_pbb} duplicate page breaks dropped, {n_sp} spacers')
+
+# screenshot grids: a row never splits across pages; caption-only rows stay with the next row
+spans_ = table_spans()
+res_, last_ = [], 0
+for s_, e_ in spans_:
+    t_ = x[s_:e_]
+    if 'Step ' in t_ and '<w:drawing' in t_:
+        def fix_row(m):
+            r = m.group(0)
+            if '<w:trPr>' in r:
+                r = r.replace('<w:trPr>', '<w:trPr><w:cantSplit />', 1) if '<w:cantSplit' not in r else r
+            else:
+                r = re.sub(r'^(<w:tr[^>]*>)', r'\1<w:trPr><w:cantSplit /></w:trPr>', r, count=1)
+            if '<w:drawing' not in r:
+                r = re.sub(r'<w:pPr>', '<w:pPr><w:keepNext />', r)
+            return r
+        t_ = re.sub(r'<w:tr[ >].*?</w:tr>', fix_row, t_, flags=re.S)
+    res_.append(x[last_:s_]); res_.append(t_); last_ = e_
+res_.append(x[last_:])
+x = ''.join(res_)
+
+# full-page images (Turnitin) get room for their caption: at most 7.0 in tall
+MAXH = int(7.0 * 914400)
+
+
+def cap_height(m):
+    d = m.group(0)
+    e = re.search(r'<wp:extent cx="(\d+)" cy="(\d+)"', d)
+    cx, cy = int(e.group(1)), int(e.group(2))
+    if cy <= MAXH:
+        return d
+    ncx, ncy = int(cx * MAXH / cy), MAXH
+    d = re.sub(r'<wp:extent cx="\d+" cy="\d+"', f'<wp:extent cx="{ncx}" cy="{ncy}"', d)
+    return re.sub(r'<a:ext cx="\d+" cy="\d+"', f'<a:ext cx="{ncx}" cy="{ncy}"', d)
+
+
+x = re.sub(r'<w:drawing>.*?</w:drawing>', cap_height, x, flags=re.S)
+# the app-flow strip is slightly smaller so it stays on the page with the section 8.2 text
+i_ = x.find('name="app_flow.png"')
+if i_ > 0:
+    ds_ = x.rfind('<w:drawing>', 0, i_); de_ = x.find('</w:drawing>', ds_)
+    d_ = x[ds_:de_]
+    d_ = d_.replace('cx="5669280" cy="1773055"', 'cx="4754880" cy="1487094"')
+    x = x[:ds_] + d_ + x[de_:]
+
+
 # ───────────────────────────── table borders ─────────────────────────────
-abstract_pos = x.find('>ABSTRACT<')
+# front matter (title pages, certificates, TOC, lists of figures/tables/abbreviations): no borders
+abstract_pos = x.find('Chapter 1: INTRODUCTION</w:t>')
+assert abstract_pos > 0
 NIL = ''.join(f'<w:{s} w:val="nil" />' for s in ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'])
 ONE = ''.join(f'<w:{s} w:val="single" w:sz="4" w:space="0" w:color="000000" />'
               for s in ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'])

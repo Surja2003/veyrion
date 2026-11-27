@@ -42,8 +42,7 @@ down(36, 29.1, 24.9, 'features → fusion → probabilities (JSON)')
 panel(1.5, 23, 'MODEL  ·  Four-backbone feature fusion  →  7-class softmax', '#eaf4f4', '#4f9a9a')
 for k, t in enumerate(['Swin-T' + NL + '768', 'ConvNeXt-B' + NL + '1024', 'DenseNet-201' + NL + '1920',
                        'ResNet-34*' + NL + '448 → 128']):
-    box(5 + k * 17.5, 12.5, 15.5, 6.5, t)
-box(76, 12.5, 19, 6.5, 'EfficientNet-B4' + NL + 'removed (ablation)', fc='#f7f7f7', ec='#bbbbbb', color='#999999')
+    box(5 + k * 23.3, 12.5, 20.5, 6.5, t)
 box(10, 3.5, 37, 6.5, 'Fusion head' + NL + '(3968 → 1024 → 256 → 7) × 3 seeds', fc='#e9f6f6', ec='#2a8f8f', bold=True,
     color='#1d6f6f')
 box(54, 3.5, 22, 6.5, 'Metadata MLP' + NL + '→ 128')

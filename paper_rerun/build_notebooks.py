@@ -131,6 +131,19 @@ NOTEBOOKS.append((
     ['common.py', 'backbone_train.py', 'backbones.py', 'fusion_core.py', 'run_complexity.py'], None))
 
 
+NOTEBOOKS.append((
+    '16_qualitative_v3', 'Qualitative results — example test images with the fusion model predictions',
+    ['Dataset **Skin Cancer MNIST: HAM10000** (kmader/skin-cancer-mnist-ham10000).',
+     'Output of the **final four-backbone fusion run** (08_fusion_v3; on Kaggle it was saved as 01_fusion_v3). '
+     'It holds `v2_fusion_4b_ensemble_test_predictions.csv`.'],
+    '**Kaggle settings:** Accelerator = None (CPU is enough), Internet off. About 1-2 minutes. '
+    'No model is loaded: the figure uses the saved test predictions, and examples are chosen by a fixed rule.',
+    ['fig_qualitative_correct.png (one typical correct test image per class)',
+     'fig_qualitative_errors.png (the five most frequent confusions)', 'fig_qualitative_paper.png (column-width 2x3 version for the paper)',
+     'qualitative_examples.csv, qualitative_summary.json'],
+    ['run_qualitative.py'], None))
+
+
 def md(text):
     return {'cell_type': 'markdown', 'metadata': {}, 'source': text.splitlines(True)}
 

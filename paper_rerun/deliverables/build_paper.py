@@ -13,6 +13,8 @@ TEMPLATE = sys.argv[1] if len(sys.argv) > 1 else r'D:\nov2026 laptop\darm\pbl\Fu
 OUT_DOCX = os.path.join(HERE, 'Skin_Lesion_Conference_Paper_v3.docx')
 WORK = os.path.join(HERE, '_build_paper')
 FIG = os.path.join(HERE, 'figures')
+QUAL = os.path.exists(os.path.join(FIG, 'fig_qualitative_paper.png'))
+ROB_FIG = 5 if QUAL else 4
 
 COL_W = 4680            # one column, twips (template: 9820 text width, 461 gap)
 EMU_PER_IN = 914400
@@ -166,7 +168,7 @@ def ref(text):
 # ───────────────────────────── content ─────────────────────────────
 TITLE = ('Multi-Backbone Feature Fusion with Patient Metadata for Seven-Class Skin Lesion '
          'Classification: Held-Out Evaluation, Referral Operating Points, and Robustness')
-AUTHORS = 'Vibhanshu Vaibhav, Nespendra Das'
+AUTHORS = 'Nespendra Das, Vibhanshu Vaibhav, Shaharul Alam Barlaskar, Om Prakash Singh'
 AFFIL = 'Department of Artificial Intelligence and Data Science, Sikkim Manipal Institute of Technology'
 PLACE = 'Majhitar, Sikkim, India'
 
@@ -180,8 +182,8 @@ ABSTRACT = (
     'validation and test subsets, every model and threshold choice made on validation data only, one '
     'evaluation on a 2,025-image test set, and three random seeds. The fused model reaches 89.88 ± 0.30% '
     'accuracy and a macro-F1 of 0.818 ± 0.001, against 0.803 for the best single backbone and 0.800 for '
-    'probability averaging. Ablations show that Swin-T and ConvNeXt-B contribute most and that an '
-    'EfficientNet-B4 branch lowered macro-F1, so it was removed. A validation-tuned operating point raises '
+    'probability averaging. Ablations show that Swin-T and ConvNeXt-B contribute most and that '
+    'every single backbone alone is clearly weaker than the fusion. A validation-tuned operating point raises '
     'melanoma recall from 0.69 to 0.80, and a malignant-versus-benign referral rule reaches 94.5% '
     'sensitivity at 77.3% specificity. A degradation study shows that blur and low resolution sharply '
     'reduce melanoma recall, a limitation for smartphone use that is reported explicitly.')
@@ -286,10 +288,10 @@ S.append(body(
     'The four backbones span different inductive biases: Swin-T [9] (shifted-window attention), '
     'ConvNeXt-B [10] (a modernized CNN), DenseNet-201 [11] (dense connectivity) and a multi-scale '
     'ResNet-34 [12] whose layer1, layer2 and layer3 outputs are pooled and concatenated (64 + 128 + 256 = '
-    '448 dimensions). EfficientNet-B4 [13] was trained in the same way and evaluated as a fifth branch. '
+    '448 dimensions). '
     'Table 2 lists the settings. Swin-T, ConvNeXt-B and ResNet-34 are fully fine-tuned with RandAugment '
-    '(two operations, magnitude 9), flips, random erasing and label smoothing; DenseNet-201 and '
-    'EfficientNet-B4 fine-tune their last blocks with BatchNorm frozen, geometric and colour augmentation '
+    '(two operations, magnitude 9), flips, random erasing and label smoothing; DenseNet-201 '
+    'fine-tunes its last blocks with BatchNorm frozen, geometric and colour augmentation '
     'and effective-number sampling. All use AdamW [15], a two-epoch linear warm-up followed by cosine '
     'decay, a batch of 64 (16 × 4 accumulation) and mixed precision on one T4 GPU.'))
 S.append(table('Backbone and fusion-head training settings',
@@ -350,8 +352,7 @@ S.append(body(
     'procedure did not overfit the validation set.'))
 S.append(table('Test results on 2,025 held-out images',
                ['Model', 'Acc. (%)', 'Macro-F1', 'W-F1', 'MEL rec.', 'AUC'],
-               [['EfficientNet-B4', '82.62', '0.713', '0.830', '0.685', '0.964'],
-                ['DenseNet-201', '85.33', '0.762', '0.853', '0.643', '0.959'],
+               [['DenseNet-201', '85.33', '0.762', '0.853', '0.643', '0.959'],
                 ['ResNet-34 MS', '85.73', '0.648', '0.850', '0.622', '0.956'],
                 ['Swin-T', '88.44', '0.795', '0.882', '0.672', '0.963'],
                 ['ConvNeXt-B', '88.40', '0.803', '0.881', '0.630', '0.979'],
@@ -380,11 +381,26 @@ S.append(figure('fig2_confusion_matrix.png',
                 'true class. The largest off-diagonal entry is MEL predicted as NV.', width_in=3.0))
 S.append(figure('fig3_per_class_f1.png',
                 'Per-class test F1 of the best single backbone (ConvNeXt-B) and of the fused ensemble.'))
-S.append(h2('C. Ablation Study'))
+if QUAL:
+    S.append(h2('C. Qualitative Examples'))
+if QUAL:
+  S.append(body(
+    'Figure 4 shows test images with the predictions of the seed ensemble. The examples were chosen by a '
+    'fixed rule rather than by hand: for the three cancer classes (MEL, BCC, AKIEC), the correctly '
+    'classified image whose confidence is the median of that class; and for the three most frequent '
+    'confusions, the misclassified image with the median confidence. The most frequent error is melanoma '
+    'predicted as naevus (59 of 238 melanomas), the confusion that the referral rule of Section V-F is '
+    'designed to catch.'))
+if QUAL:
+    S.append(figure('fig_qualitative_paper.png',
+                    'Test images with predictions of the seed ensemble (T = true class, P = predicted class '
+                    'and probability, 2nd = second most probable class). Top: correct cancer cases (green). '
+                    'Bottom: the three most frequent confusions (red).', width_in=3.25))
+S.append(h2('D. Ablation Study'))
 S.append(body(
     'Table 5 removes one component at a time (three seeds each). Starting from five branches, removing '
     'Swin-T or ConvNeXt-B costs about 0.01 macro-F1, removing DenseNet-201 or ResNet-34 costs about 0.002, '
-    'and removing EfficientNet-B4 improves macro-F1 by 0.016 with a smaller spread. EfficientNet-B4 was '
+    'and removing EfficientNet-B4 [13] improves macro-F1 by 0.016 with a smaller spread. EfficientNet-B4 was '
     'therefore dropped, giving the four-branch model used everywhere else. Every image branch alone, even '
     'with metadata, is clearly worse than fusion. The effective-number sampler and the focal loss matter '
     'mainly in combination: replacing either by the plain alternative changes macro-F1 by 0.001 to 0.011. '
@@ -403,7 +419,6 @@ S.append(table('Ablations on the test set (mean \u00b1 SD over 3 seeds)',
                 ['ConvNeXt-B only', '88.86 \u00b1 0.66', '0.800 \u00b1 0.013', '0.672'],
                 ['DenseNet-201 only', '85.53 \u00b1 0.26', '0.766 \u00b1 0.002', '0.629'],
                 ['ResNet-34 MS only', '84.97 \u00b1 0.22', '0.724 \u00b1 0.004', '0.657'],
-                ['EfficientNet-B4 only', '84.26 \u00b1 0.48', '0.722 \u00b1 0.009', '0.611'],
                 ['Random sampler + CE', '89.30 \u00b1 0.22', '0.801 \u00b1 0.007', '0.656'],
                 ['Eff.-number + CE', '89.32 \u00b1 0.20', '0.801 \u00b1 0.009', '0.654'],
                 ['Random sampler + focal', '89.28 \u00b1 0.17', '0.792 \u00b1 0.008', '0.644'],
@@ -413,8 +428,8 @@ S.append(table('Ablations on the test set (mean \u00b1 SD over 3 seeds)',
 S.append(body(
     'The two-branch Swin-T + ConvNeXt-B model ties the final model on clean test images (0.821 \u00b1 0.006) '
     'and is lighter, but it varies more across seeds. The choice between them was made on robustness '
-    '(Section V-F) with a decision rule fixed before that experiment was run.'))
-S.append(h2('D. Post-Hoc Calibration and Test-Time Augmentation'))
+    '(Section V-G) with a decision rule fixed before that experiment was run.'))
+S.append(h2('E. Post-Hoc Calibration and Test-Time Augmentation'))
 S.append(body(
     'Several inexpensive changes were tested, each tuned on validation data only. The seed ensemble gave '
     '0.817 macro-F1; a one-parameter logit adjustment by the training prior [16] gave 0.820; six free '
@@ -422,7 +437,7 @@ S.append(body(
     'lowered melanoma recall to 0.59. Test-time augmentation over flips and rotations, with the view set '
     'chosen per backbone on validation, gave 0.815 \u00b1 0.002. None of these differs from the base model '
     'by more than the seed spread, so the final model uses none of them.'))
-S.append(h2('E. Clinical Operating Points'))
+S.append(h2('F. Clinical Operating Points'))
 S.append(body(
     'For screening, a missed cancer costs more than an unnecessary referral. Two operating points were '
     'therefore fitted on validation data (Table 6). Class biases constrained to a validation melanoma '
@@ -438,12 +453,12 @@ S.append(table('Operating points on the test set (thresholds from validation)',
                 ['Referral, val sens. \u2265 0.95', '0.945', '0.773', '37.0%', '22']],
                [1880, 650, 650, 800, 700],
                note='Malignant = MEL, BCC, AKIEC (402 test images); benign = 1,623 images. Seed ensemble.'))
-S.append(h2('F. Robustness to Phone-Like Degradation'))
+S.append(h2('G. Robustness to Phone-Like Degradation'))
 S.append(body(
     'Rural users would photograph lesions with phone cameras rather than dermatoscopes. To approximate '
     'this, following the corruption benchmark idea of [17], the test images were degraded by Gaussian '
     'blur, JPEG compression, downscaling, Gaussian noise and dim warm lighting, each at a mild and a '
-    'severe level, while the heads and thresholds stayed as trained on clean data (Figure 4). All '
+    f'severe level, while the heads and thresholds stayed as trained on clean data (Figure {ROB_FIG}). All '
     'degradations except mild lighting cause large losses. Mild blur alone lowers melanoma recall of the '
     'final model from 0.69 to 0.16, and severe noise reduces malignant sensitivity to 0.19. Averaged over '
     'the ten conditions, macro-F1 drops by 0.227 for the four-branch model and 0.248 for the two-branch '
@@ -455,7 +470,7 @@ S.append(figure('fig4_robustness.png',
                 'Test macro-F1 (top) and malignant sensitivity at the validation 0.95 operating point (bottom) '
                 'under simulated degradation; m = mild, s = severe. Heads and thresholds are those trained '
                 'on clean data.'))
-S.append(h2('G. Model Cost'))
+S.append(h2('H. Model Cost'))
 S.append(body(
     'Table 7 lists the cost for one 448 \u00d7 448 image. The final model has 145.8 million parameters and '
     'requires 217 GFLOPs (multiplications and additions counted separately), most of them in ConvNeXt-B. '
@@ -479,10 +494,27 @@ S.append(body(
     'the present 89.88% is measured on images that played no role in any decision. Three practical lessons '
     'emerged. First, an EMA without warm-up (decay 0.9998, updated every fourth step) still held about '
     'half of its initial weights after 30 epochs (0.9998^{3720} \u2248 0.47); this reduced an earlier '
-    'EfficientNet-B4 run to 31% accuracy, and the warm-up and BatchNorm copy in (2) and (3) raised it to 82.6%. '
+    'backbone run to 31% accuracy, and the warm-up and BatchNorm copy in (2) and (3) raised it to 82.6%. '
     'Second, components that seem helpful in isolation can hurt in combination, as EfficientNet-B4 did '
     'here, which is why every branch was ablated on held-out data. Third, post-hoc tuning on a small '
     'validation set can easily overfit, as the free class biases showed.'))
+S.append(body(
+    'Several design choices may look inconsistent at first: the project started from a six-architecture '
+    'plan, trained five backbones and kept four; a two-branch model scores as high on clean images; and '
+    'the reported accuracy is lower than in our earlier version. Table 8 lists each decision with the '
+    'evidence behind it. Every decision was taken on validation data or by a rule fixed in advance, and '
+    'the test set only reports the outcome.'))
+S.append(table('Design decisions and the evidence behind them',
+               ['Decision', 'Evidence (test, 3 seeds)', 'Outcome'],
+               [['5 → 4 backbones', 'All five: macro-F1 0.802; without EfficientNet-B4: 0.818 ± 0.001', 'EfficientNet-B4 removed'],
+                ['Feature fusion vs. averaging', 'Fusion 0.818; averaging the four backbones’ probabilities 0.800', 'Feature-level fusion'],
+                ['4 vs. 2 backbones', 'Clean: 0.818 vs. 0.821 ± 0.006 (tie). Mean drop under degradation: macro-F1 −0.227 vs. −0.248, sensitivity −0.190 vs. −0.214', '4 kept (rule fixed in advance)'],
+                ['Metadata branch', 'Without metadata 0.803 vs. 0.802 (five-branch model)', 'Kept; no gain on HAM10000'],
+                ['Post-hoc tuning, TTA', 'Prior logit adjustment 0.820, free class biases 0.810, TTA 0.815; all within the seed spread', 'Not used'],
+                ['Reported figure', 'Seed 42 alone: 90.22%; mean of 3 seeds: 89.88 ± 0.30%', 'Mean reported'],
+                ['Earlier 90.32%', 'Epoch chosen on the reporting images; no separate validation set', 'Replaced by 89.88%']],
+               [1150, 2350, 1180],
+               note='Macro-F1 on the 2,025-image lesion-disjoint test set; degradation results from Section V-G.'))
 S.append(body(
     'The study has clear limits. It uses one dermoscopic dataset and no external test set, so generalization '
     'to other hospitals and populations is untested. Rare classes have small test supports (25 DF images), '
@@ -502,11 +534,12 @@ S.append(body(
     'smartphone images such as PAD-UFES-20 [18], and evaluate a lighter model on the device itself.'))
 S.append(h1('Reproducibility'))
 S.append(body(
-    'All experiments were run as Kaggle notebooks (split, five backbones, fusion, ablation, tuning, '
-    'test-time augmentation, robustness and cost). The code, notebook versions and run logs will be made '
-    'available with the camera-ready version.'))
+    'All experiments were run as Kaggle notebooks (split, backbone fine-tuning, fusion, ablation, tuning, '
+    'test-time augmentation, robustness, cost and qualitative examples). The code, notebooks and run logs '
+    'are available at https://github.com/Surja2003/veyrion (folder paper_rerun).'))
 S.append(h1('Acknowledgements'))
 S.append(body(
+    'The authors thank Dr. Swarup Sarkar for supervising the project. '
     'The authors used an AI assistant for code debugging and editing support. All experiments were '
     'designed, run and checked by the authors, who take responsibility for the content.'))
 
@@ -558,10 +591,14 @@ for t in REFS:
     S.append(ref(t))
 
 S.append(h1('About the Authors'))
-S.append(body('**Vibhanshu Vaibhav** is an undergraduate student in the Department of Artificial Intelligence '
-              'and Data Science at Sikkim Manipal Institute of Technology, Majhitar, Sikkim, India.'))
 S.append(body('**Nespendra Das** is an undergraduate student in the Department of Artificial Intelligence '
               'and Data Science at Sikkim Manipal Institute of Technology, Majhitar, Sikkim, India.'))
+S.append(body('**Vibhanshu Vaibhav** is an undergraduate student in the Department of Artificial Intelligence '
+              'and Data Science at Sikkim Manipal Institute of Technology, Majhitar, Sikkim, India.'))
+S.append(body('**Shaharul Alam Barlaskar** is a faculty member in the Department of Artificial Intelligence and '
+              'Data Science at Sikkim Manipal Institute of Technology, Majhitar, Sikkim, India.'))
+S.append(body('**Om Prakash Singh** is the Head of the Department of Artificial Intelligence and Data Science '
+              'at Sikkim Manipal Institute of Technology, Majhitar, Sikkim, India.'))
 
 # ───────────────────────────── assemble ─────────────────────────────
 PG = ('<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1210" w:bottom="1440" '

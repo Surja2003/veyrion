@@ -22,7 +22,7 @@ TOC = {'Abstract': 'ABSTRACT', 'List of Figures': 'LIST OF FIGURES', 'List of Ta
        'References': 'Chapter 15: REFERENCES'}
 LOT_KEYS = {'1': 'Table 1. Summary', '2': 'Table 2. Six-architecture', '3': 'Table 3. Technology', '4': 'Table 4. Dataset used',
             '5': 'Table 5. HAM10000', '6': 'Table 6. Backbone', '7': 'Table 7. Per-class', '8': 'Table 8. Single',
-            '9': 'Table 9. Ablations', '10': 'Table 10. Operating', '11': 'Table 11. Parameters'}
+            '9': 'Table 9. Ablations', '10': 'Table 10. Operating', '11': 'Table 11. Parameters', '12': 'Table 12. Design'}
 
 work = os.path.join(HERE, '_fill')
 if os.path.exists(work):

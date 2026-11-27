@@ -45,7 +45,7 @@ arrow(70.5, 29, 73.6, 29)
 box(74, 22, 13, 14, 'MLP head' + NL + '1024 → 256' + NL + '→ 7', '#e6f0e6', 11.5)
 arrow(87.5, 29, 89.6, 29)
 box(90, 22, 9.5, 14, '7 classes' + NL + '(mean of' + NL + '3 seeds)', '#f7e6e6', 11.5)
-ax.text(77, 16.5, 'focal loss (γ = 2) + effective-number sampling;' + NL + 'EfficientNet-B4 removed after ablation',
+ax.text(77, 16.5, 'focal loss (γ = 2)' + NL + '+ effective-number sampling',
         ha='center', fontsize=10.5, style='italic')
 fig.savefig(os.path.join(OUT, 'slide_architecture.png'), bbox_inches='tight'); plt.close(fig)
 
@@ -75,17 +75,17 @@ fig.savefig(os.path.join(OUT, 'slide_results.png')); plt.close(fig)
 
 # ── 3. ablation + robustness panel ──
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 5.7), gridspec_kw={'width_ratios': [1, 1.25]})
-cfg = ['All 5 branches', '− Swin-T', '− ConvNeXt-B', '− DenseNet-201', '− ResNet-34', '− EfficientNet-B4' + NL + '(final model)',
-       'Swin-T alone', 'ConvNeXt-B alone']
-mf1 = [0.802, 0.793, 0.794, 0.801, 0.800, 0.818, 0.798, 0.800]
-sd = [0.002, 0.009, 0.007, 0.005, 0.007, 0.001, 0.004, 0.013]
-cols = [GREY] * 5 + [BLUE] + [LIGHT] * 2
+cfg = ['ResNet-34 alone', 'DenseNet-201 alone', 'Swin-T alone', 'ConvNeXt-B alone', 'Swin-T + ConvNeXt-B',
+       '4-backbone fusion' + NL + '(final model)']
+mf1 = [0.724, 0.766, 0.798, 0.800, 0.821, 0.818]
+sd = [0.004, 0.002, 0.004, 0.013, 0.006, 0.001]
+cols = [GREY] * 4 + [LIGHT] + [BLUE]
 y = np.arange(len(cfg))[::-1]
 a1.barh(y, mf1, xerr=sd, color=cols, edgecolor='#333333', lw=0.5, error_kw=dict(lw=0.8, capsize=2))
 for yi, v in zip(y, mf1):
-    a1.text(0.8255, yi, f'{v:.3f}', va='center', fontsize=9.5)
-a1.set_yticks(y); a1.set_yticklabels(cfg, fontsize=10); a1.set_xlim(0.77, 0.835)
-a1.set_xlabel('Test macro-F1 (mean ± SD, 3 seeds)'); a1.set_title('Ablation (45 runs)', fontsize=12)
+    a1.text(0.8285, yi, f'{v:.3f}', va='center', fontsize=9.5)
+a1.set_yticks(y); a1.set_yticklabels(cfg, fontsize=10); a1.set_xlim(0.70, 0.84)
+a1.set_xlabel('Test macro-F1 (mean ± SD, 3 seeds)'); a1.set_title('Single branch vs fusion (+ metadata)', fontsize=12)
 a1.spines[['top', 'right']].set_visible(False)
 conds = ['clean', 'blur', 'low-res', 'JPEG', 'noise', 'dim light']
 s2 = [0.948, 0.667, 0.728, 0.862, 0.516, 0.897]          # mean of mild & severe
