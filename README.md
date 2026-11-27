@@ -78,12 +78,24 @@ darm/
 └── app/              # Flutter client (Android · Web · Windows)
 ```
 
-### The model
-Five vision backbones (Swin-Tiny, ConvNeXt-Base, EfficientNet-B4, DenseNet-201, a
-multi-scale ResNet-34) + patient metadata are fused into a 5760-dim vector →
-`GrandmasterFusionNet` → 7 classes (`nv, mel, bkl, bcc, akiec, vasc, df`), with
-MC-Dropout uncertainty. Trained on **HAM10000** with lesion-grouped validation:
-**90.62% accuracy · Macro-F1 0.8257 · melanoma recall 0.689**.
+### The model (paper version, `paper_rerun/`)
+Four fine-tuned backbones (Swin-T, ConvNeXt-B, DenseNet-201 and a multi-scale
+ResNet-34) + patient metadata are fused at the feature level (3,968-dim) → MLP head
+→ 7 classes (`nv, mel, bkl, bcc, akiec, vasc, df`). Evaluated on **HAM10000** with a
+lesion-disjoint train / validation / test split (6,651 / 1,339 / 2,025 images); every
+choice was made on validation data and the test set was used once:
+**89.88 ± 0.30% accuracy (best of 3 seeds: 90.22%) · Macro-F1 0.818 ± 0.001 ·
+melanoma recall 0.69 (0.80 at a validation-tuned operating point)**.
+
+- `paper_rerun/notebooks/` — the Kaggle notebooks (split, backbones, fusion, ablation,
+  tuning, TTA, robustness, cost, qualitative examples); `paper_rerun/src/` — their code.
+- `paper_rerun/deliverables/` — the conference paper, PBL report and slides, the scripts
+  that build them, and the run-log excerpts used as evidence.
+- A fifth backbone, EfficientNet-B4, was trained and removed because the ablation showed
+  it lowered Macro-F1 (0.802 with it, 0.818 without).
+- An earlier version of this README reported 90.62% accuracy / Macro-F1 0.8257. That
+  figure chose its epoch on the same images it reported, so it is replaced by the
+  numbers above. The deployed app still runs an earlier HAM10000 + ISIC model.
 
 ### Run the backend
 ```bash
